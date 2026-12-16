@@ -28,4 +28,26 @@ $('startBtn').onclick=()=>{if(running)return;running=true;startedAt=Date.now();$
 $('stopBtn').onclick=()=>{if(!running)return;elapsed+=Math.floor((Date.now()-startedAt)/1000);running=false;clearInterval(timer);$('status').innerHTML='<i class="dot"></i><span>Đã dừng demo</span>';$('screenText').textContent='Thiết bị đang tạm dừng';$('startBtn').disabled=false;$('stopBtn').disabled=true;log('Đã dừng chế độ demo.');toast('Đã dừng demo')};
 $('saveBtn').onclick=()=>{const url=$('server').value.trim();if(url){try{new URL(url)}catch(e){toast('Địa chỉ URL chưa hợp lệ');return}}try{localStorage.setItem('sova_server',url);localStorage.setItem('sova_token',$('token').value);log('Đã lưu cấu hình cục bộ trên trình duyệt.');toast('Đã lưu cấu hình')}catch(e){toast('Trình duyệt không cho phép lưu cấu hình')}};
 try{$('server').value=localStorage.getItem('sova_server')||'';$('token').value=localStorage.getItem('sova_token')||''}catch(e){}
+
+const SOVA_API = "https://sova-cloud-phone.onrender.com";
+
+async function updateSovaStatus() {
+  try {
+    const res = await fetch(SOVA_API + "/api/device");
+    if (!res.ok) throw new Error("API error");
+
+    const data = await res.json();
+    console.log("Sova device:", data);
+
+    const statusElement = document.getElementById("status");
+    if (statusElement) {
+      statusElement.textContent = data.status || "Chưa xác định";
+    }
+  } catch (error) {
+    console.error("Không kết nối được Sova API:", error);
+  }
+}
+
+updateSovaStatus();
+setInterval(updateSovaStatus, 15000);
 </script></body></html>
